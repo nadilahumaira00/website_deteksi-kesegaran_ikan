@@ -1,4 +1,4 @@
-﻿import io
+import io
 import numpy as np
 from PIL import Image, ImageOps
 import streamlit as st
@@ -8,7 +8,8 @@ import torch.nn.functional as F
 from torchvision import models, transforms
 
 IMG_SIZE = 224
-CLASSES = ["segar", "tidak_segar"]
+# Urutan harus sama dengan saat training: 0 = tidak_segar, 1 = segar
+CLASSES = ["tidak_segar", "segar"]
 IMAGENET_MEAN = [0.485, 0.456, 0.406]
 IMAGENET_STD = [0.229, 0.224, 0.225]
 MODEL_PATH = "models/best_fish_mobilenetv2.pth"
@@ -60,15 +61,4 @@ if uploaded_file is not None:
     tensor = eval_transform(img_rgb).unsqueeze(0).to(device)
     with torch.no_grad():
         logits = model(tensor)
-        probs = F.softmax(logits, dim=1).squeeze(0).cpu().numpy()
-
-    pred_idx = int(np.argmax(probs))
-    pred_label = CLASSES[pred_idx]
-    confidence = round(float(probs[pred_idx]) * 100, 2)
-
-    st.subheader(f"Hasil Deteksi: {pred_label.upper()}")
-    st.write(f"Tingkat Keyakinan: **{confidence}%**")
-
-    st.write("Probabilitas per kelas:")
-    st.progress(min(max(float(probs[0]), 0.0), 1.0), text=f"segar: {round(float(probs[0]) * 100, 2)}%")
-    st.progress(min(max(float(probs[1]), 0.0), 1.0), text=f"tidak_segar: {round(float(probs[1]) * 100, 2)}%")
+        probs
