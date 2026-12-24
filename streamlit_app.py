@@ -61,4 +61,16 @@ if uploaded_file is not None:
     tensor = eval_transform(img_rgb).unsqueeze(0).to(device)
     with torch.no_grad():
         logits = model(tensor)
-        probs
+        probs = F.softmax(logits, dim=1).squeeze(0).cpu().numpy()
+
+    pred_idx = int(np.argmax(probs))
+    pred_label = CLASSES[pred_idx]
+    confidence = round(float(probs[pred_idx]) * 100, 2)
+
+    st.subheader(f"Hasil Deteksi: {pred_label.upper()}")
+    st.write(f"Tingkat Keyakinan: **{confidence}%**")
+
+    st.write("Probabilitas per kelas:")
+    for i, nama in enumerate(CLASSES):
+        p = min(max(float(probs[i]), 0.0), 1.0)
+        st.progress(p, text=f"{nama}: {round(p * 100, 2)}%")
