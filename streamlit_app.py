@@ -20,9 +20,22 @@ eval_transform = transforms.Compose([
     transforms.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
 ])
 
+
+def siapkan_foto(data):
+    """Potong area transparan, lalu ganti latarnya dengan putih."""
+    img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGBA")
+    kotak = img.getchannel("A").getbbox()
+    if kotak:
+        img = img.crop(kotak)
+    putih = Image.new("RGBA", img.size, (255, 255, 255, 255))
+    putih.alpha_composite(img)
+    return putih.convert("RGB")
+
+
 st.set_page_config(page_title="Deteksi Kesegaran Ikan", layout="centered")
 st.title("Deteksi Kesegaran Ikan")
 st.write("Unggah foto ikan untuk mendeteksi kondisi ikannya (**segar** atau **tidak_segar**).")
+
 
 @st.cache_resource
 def load_model():
@@ -43,6 +56,7 @@ def load_model():
     model.eval()
     return model, device
 
+
 try:
     model, device = load_model()
 except Exception as e:
@@ -52,11 +66,9 @@ except Exception as e:
 uploaded_file = st.file_uploader("Pilih gambar ikan", type=["jpg", "jpeg", "png", "webp"])
 
 if uploaded_file is not None:
-    raw_bytes = uploaded_file.getvalue()
-    with Image.open(io.BytesIO(raw_bytes)) as img:
-        img_rgb = ImageOps.exif_transpose(img).convert("RGB")
+    img_rgb = siapkan_foto(uploaded_file.getvalue())
 
-    st.image(img_rgb, caption="Gambar yang diunggah", use_container_width=True)
+    st.image(img_rgb, caption="Gambar yang dibaca model", use_container_width=True)
 
     tensor = eval_transform(img_rgb).unsqueeze(0).to(device)
     with torch.no_grad():
