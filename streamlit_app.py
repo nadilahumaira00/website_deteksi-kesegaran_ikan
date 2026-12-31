@@ -22,12 +22,8 @@ eval_transform = transforms.Compose([
 
 
 def siapkan_foto(data):
-    """Potong area transparan, lalu ganti latarnya dengan putih."""
+    """Ganti latar transparan dengan putih (tanpa memotong gambar)."""
     img = ImageOps.exif_transpose(Image.open(io.BytesIO(data))).convert("RGBA")
-    # abaikan piksel samar (watermark) saat mencari batas ikan
-    kotak = img.getchannel("A").point(lambda a: 255 if a > 50 else 0).getbbox()
-    if kotak:
-        img = img.crop(kotak)
     putih = Image.new("RGBA", img.size, (255, 255, 255, 255))
     putih.alpha_composite(img)
     return putih.convert("RGB")
